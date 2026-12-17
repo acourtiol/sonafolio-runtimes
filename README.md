@@ -1,11 +1,15 @@
 # Sonafolio runtimes
 
-[Sonafolio](https://github.com/acourtiol/sonafolio) downloads verified native tools on demand. For desktop installers, use the [app releases](https://github.com/acourtiol/sonafolio/releases/latest). The files here are for automatic provisioning.
+Looking for the desktop app? [Download Sonafolio](https://github.com/acourtiol/sonafolio/releases/latest). The app downloads the speech and assistant tools it needs from this repository. You can follow their progress in **Settings → Downloads**. The MCP server is built into the app.
 
-Each workflow checks out a reviewed Sonafolio source commit with read-only access. The publish jobs write only to this repository. Helper releases include SHA256SUMS and a Sigstore verification bundle. The desktop verifies the catalog's Ed25519 signature and each archive's digest before installing it.
+## How Sonafolio verifies downloads
 
-## Publishing
+The desktop app checks the Ed25519 signature on the [runtime catalog](https://github.com/acourtiol/sonafolio-runtimes/releases/latest). Before installing an archive, it checks the file size and SHA-256 digest against the catalog. Each helper release also includes SHA256SUMS and a Sigstore verification bundle.
 
-Update the pinned source SHA in the relevant workflows through a reviewed commit. MCP ships inside the desktop app. Speaker and macOS workflows also check upstream inputs on a schedule. Manual runs require the publish option for changed speaker or macOS packs. Revisions start above 1000 to preserve upgrade ordering from the legacy channel.
+## Publishing a runtime
 
-Only a complete catalog should become Latest. Keep every release whose files are referenced by a supported catalog, including older revisions with unchanged archives.
+Each workflow reads a specific commit from [Sonafolio](https://github.com/acourtiol/sonafolio) and can publish only to this repository. To build a new version, update the source SHA in the relevant workflows through a reviewed commit.
+
+The speaker and macOS workflows check for changes on a schedule. For a manual run, select **Publish** to release changed packs. Pack revisions start above 1000 so older installations recognize the upgrade.
+
+Mark only a complete catalog as Latest. A new catalog can still point to files from earlier releases. Keep those files available for every supported catalog.
