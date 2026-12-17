@@ -6,6 +6,6 @@ Each workflow checks out a reviewed Sonafolio source commit with read-only acces
 
 ## Publishing
 
-Update the pinned source SHA in the relevant workflows through a reviewed commit. Run the MCP workflow after helper changes. Speaker and macOS workflows also check upstream inputs on a schedule. Manual runs require the publish option for changed speaker or macOS packs. Revisions start above 1000 to preserve upgrade ordering from the legacy channel.
+Update the pinned source SHA in the relevant workflows through a reviewed commit. MCP ships inside the desktop app. Speaker and macOS workflows also check upstream inputs on a schedule. Manual runs require the publish option for changed speaker or macOS packs. Revisions start above 1000 to preserve upgrade ordering from the legacy channel.
 
 Only a complete catalog should become Latest. Keep every release whose files are referenced by a supported catalog, including older revisions with unchanged archives.

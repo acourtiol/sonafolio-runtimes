@@ -4,7 +4,7 @@ on:
     - cron: '36 9 * * *'
   workflow_dispatch:
   workflow_run:
-    workflows: ['MCP runtime packs', 'Speaker runtime packs', 'macOS runtime packs']
+    workflows: ['Speaker runtime packs', 'macOS runtime packs']
     types: [completed]
     branches: [main]
 permissions:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: acourtiol/sonafolio
-          ref: 110d185453182a578eb193d52291e0766f8a7ba8
+          ref: 0382c10b97f43ac697252929c754661d50cf9676
           persist-credentials: false
       - run: cargo test --locked -p sonafolio-app-updates
       - env:
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: acourtiol/sonafolio
-          ref: 110d185453182a578eb193d52291e0766f8a7ba8
+          ref: 0382c10b97f43ac697252929c754661d50cf9676
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
