@@ -13,3 +13,16 @@ Each workflow reads a specific commit from [Sonafolio](https://github.com/acourt
 The speaker and macOS workflows check for changes on a schedule. For a manual run, select **Publish** to release changed packs. Pack revisions start above 1000 so older installations recognize the upgrade.
 
 Mark only a complete catalog as Latest. A new catalog can still point to files from earlier releases. Keep those files available for every supported catalog.
+
+### Experimental Hexagon runtimes
+
+There are no public Hexagon packages yet. The catalog can accept a speech or assistant runtime independently once we have redistributable ARM64 binaries and a trusted Windows catalog for the HTP libraries. [Windows on Snapdragon requirements](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/windows.md)
+
+Use a stable release named `runtime-hexagon-v1-N` with an increasing positive revision. Keep the signed runtime catalog marked Latest. Include the licenses, dependencies and `hexagon.cat` in each ZIP. The catalog must cover every DSP library. Place the executable at the root.
+
+| Archive | Executable |
+| --- | --- |
+| `sonafolio-speech-hexagon-windows-arm64.zip` | `whisper-cli.exe` |
+| `sonafolio-assistant-hexagon-windows-arm64.zip` | `llama-server.exe` |
+
+Run **Runtime catalog** to verify the packages. Select **Publish changed runtime records** to update the signed catalog after verification. The Windows job checks the architecture, archive digest and HTP signatures before the catalog can be signed. Sonafolio tests each engine with a local model and requires evidence that the NPU ran the workload. Keep Windows signature enforcement enabled.

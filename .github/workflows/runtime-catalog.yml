@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '36 9 * * *'
   workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish changed runtime records
+        default: false
   workflow_run:
     workflows: ['Speaker runtime packs', 'macOS runtime packs']
     types: [completed]
@@ -23,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: acourtiol/sonafolio
-          ref: 0382c10b97f43ac697252929c754661d50cf9676
+          ref: 2af42fba70bc85332c111ea80c74e8fd1e33d40b
           persist-credentials: false
       - run: cargo test --locked -p sonafolio-app-updates
       - env:
@@ -35,8 +40,23 @@ jobs:
         with:
           name: catalog-${{ matrix.platform }}
           path: ${{ matrix.platform }}.json
-  publish:
+  verify-hexagon:
     needs: resolve
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: catalog-windows-arm64
+          path: resolved
+      - name: Require trusted HTP catalogs for experimental Hexagon packages
+        shell: pwsh
+        run: ./.github/verify-hexagon.ps1 -Catalog resolved/windows-arm64.json
+  publish:
+    if: github.event_name != 'workflow_dispatch' || inputs.publish
+    needs: verify-hexagon
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -44,7 +64,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: acourtiol/sonafolio
-          ref: 0382c10b97f43ac697252929c754661d50cf9676
+          ref: 2af42fba70bc85332c111ea80c74e8fd1e33d40b
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
