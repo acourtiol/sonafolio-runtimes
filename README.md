@@ -1,6 +1,6 @@
 # Sonafolio runtimes
 
-Looking for the desktop app? [Download Sonafolio](https://github.com/acourtiol/sonafolio/releases/latest). The app downloads the speech and assistant tools it needs from this repository. You can follow their progress in **Settings → Downloads**. The MCP server is built into the app.
+Looking for the desktop app? [Download Sonafolio](https://github.com/acourtiol/sonafolio/releases/latest). Sonafolio downloads helpers from this repository and some engines directly from their publishers. You can follow their progress in **Settings → Downloads**. The MCP server is built into the app.
 
 ## How Sonafolio verifies downloads
 
@@ -14,9 +14,9 @@ The speaker and macOS workflows check for changes on a schedule. For a manual ru
 
 Mark only a complete catalog as Latest. A new catalog can still point to files from earlier releases. Keep those files available for every supported catalog.
 
-### Experimental Hexagon runtimes
+### Windows on Snapdragon
 
-There are no public Hexagon packages yet. The catalog can accept a speech or assistant runtime independently once we have redistributable ARM64 binaries and a trusted Windows catalog for the HTP libraries. [Windows on Snapdragon requirements](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/windows.md)
+The experimental Gemma assistant uses LiteRT and downloads its files directly from the publishers. The separate Hexagon ZIP packages below are not available yet. The catalog can accept a speech or assistant runtime independently once we have redistributable ARM64 binaries and a trusted Windows catalog for the HTP libraries. [Windows on Snapdragon requirements](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/snapdragon/windows.md)
 
 Use a stable release named `runtime-hexagon-v1-N` with an increasing positive revision. Keep the signed runtime catalog marked Latest. Include the licenses, dependencies and `hexagon.cat` in each ZIP. The catalog must cover every DSP library. Place the executable at the root.
 
