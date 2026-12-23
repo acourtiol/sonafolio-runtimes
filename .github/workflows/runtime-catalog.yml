@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 4ad0a94870b874b1f2fa8a2b95cd073bfc151694
+          ref: 89ccb4d01da5f64f7d836fdca01d8b8a1767c500
           persist-credentials: false
       - run: cargo test --locked -p sonafolio-app-updates
       - env:
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 4ad0a94870b874b1f2fa8a2b95cd073bfc151694
+          ref: 89ccb4d01da5f64f7d836fdca01d8b8a1767c500
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
