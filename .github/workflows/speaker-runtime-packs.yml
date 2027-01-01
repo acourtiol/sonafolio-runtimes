@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 9db4d8e58ae9e581d4e51639044a84abea833216
+          ref: 39524ede81f5405179f98ff187d82db01806daa1
           persist-credentials: false
       - name: Resolve compatible stable publisher inputs
         run: python3 packaging/speakers/runtime-pack.py resolve target/speaker-packs
@@ -80,7 +80,7 @@ jobs:
           - {runner: ubuntu-24.04-arm, platform: linux-arm64, suffix: ''}
           - {runner: windows-latest, platform: windows-x64, suffix: '.exe'}
           - {runner: windows-11-arm, platform: windows-arm64, suffix: '.exe'}
-          - {runner: macos-15, platform: macos-arm64, suffix: ''}
+          - {runner: macos-26, platform: macos-arm64, suffix: ''}
     runs-on: ${{ matrix.runner }}
     env:
       PLATFORM: ${{ matrix.platform }}
@@ -90,7 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 9db4d8e58ae9e581d4e51639044a84abea833216
+          ref: 39524ede81f5405179f98ff187d82db01806daa1
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
