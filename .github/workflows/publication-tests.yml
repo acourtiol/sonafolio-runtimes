@@ -1,0 +1,31 @@
+name: Publication tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the application pin used by the catalog jobs
+        id: source
+        run: |
+          mapfile -t refs < <(awk '$1 == "ref:" {print $2}' .github/workflows/runtime-catalog.yml | sort -u)
+          [[ ${#refs[@]} == 1 && ${refs[0]} =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=${refs[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: acourtiol/sonafolio
+          ref: ${{ steps.source.outputs.commit }}
+          path: app
+          persist-credentials: false
+      - run: python3 -m unittest discover -s .github -p 'test_*.py'
+        env:
+          PYTHONPATH: app/packaging/release
