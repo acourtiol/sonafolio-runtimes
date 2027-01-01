@@ -23,6 +23,19 @@ EXPIRY_FILE = "runtime-catalog-v1.expiry.json"
 CATALOG_LIFETIME = 30 * 24 * 60 * 60
 RENEWAL_WINDOW = 7 * 24 * 60 * 60
 CLOCK_SKEW = 5 * 60
+RETIRED_COMPONENTS = frozenset({
+    "speech-rocm-gfx1103",
+    "speech-rocm-gfx1150",
+    "speech-rocm-gfx1151",
+    "speech-rocm-gfx1200",
+    "speech-rocm-gfx1201",
+    "assistant-rocm",
+    "assistant-rocm-gfx1103",
+    "assistant-rocm-gfx1150",
+    "assistant-rocm-gfx1151",
+    "assistant-rocm-gfx1200",
+    "assistant-rocm-gfx1201",
+})
 
 
 def signature(data, private=None, signature=None, filename=FILE):
@@ -135,8 +148,15 @@ def candidates(root):
 
 
 def merge(old, incoming):
-    records = dict(old)
+    # Keep historical releases immutable. The new signed catalog drops only managed ROCm
+    # records; other stale records remain available.
+    def is_retired(key):
+        return key.partition("/")[2] in RETIRED_COMPONENTS
+
+    records = {key: value for key, value in old.items() if not is_retired(key)}
     for key, candidate in incoming.items():
+        if is_retired(key):
+            continue
         current = old.get(key)
         if current is None or candidate["revision"] > current["revision"]:
             records[key] = candidate

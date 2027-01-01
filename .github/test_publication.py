@@ -52,6 +52,35 @@ class CatalogTests(unittest.TestCase):
         self.records[key]["revision"] = 3
         self.assertEqual(catalog.merge(old, self.records)[key]["revision"], 3)
 
+    def test_merge_retires_only_managed_rocm_records(self):
+        old = copy.deepcopy(self.records)
+        retired_ids = [
+            "speech-rocm-gfx1103",
+            "speech-rocm-gfx1150",
+            "speech-rocm-gfx1151",
+            "speech-rocm-gfx1200",
+            "speech-rocm-gfx1201",
+            "assistant-rocm",
+            "assistant-rocm-gfx1103",
+            "assistant-rocm-gfx1150",
+            "assistant-rocm-gfx1151",
+            "assistant-rocm-gfx1200",
+            "assistant-rocm-gfx1201",
+        ]
+        for platform in catalog.PLATFORMS.values():
+            for component in retired_ids:
+                old[f"{platform}/{component}"] = copy.deepcopy(self.records[f"{platform}/speech-cpu"])
+            old[f"{platform}/assistant-vulkan"] = copy.deepcopy(self.records[f"{platform}/speech-cpu"])
+        old["LinuxX86_64/other-stale-component"] = copy.deepcopy(self.records["LinuxX86_64/speech-cpu"])
+
+        merged = catalog.merge(old, self.records)
+
+        for platform in catalog.PLATFORMS.values():
+            self.assertIn(f"{platform}/assistant-vulkan", merged)
+            for component in retired_ids:
+                self.assertNotIn(f"{platform}/{component}", merged)
+        self.assertIn("LinuxX86_64/other-stale-component", merged)
+
     def test_changed_resolver_artifact_cannot_be_signed(self):
         digest = catalog.candidate_digest(self.records)
         changed = copy.deepcopy(self.records)
