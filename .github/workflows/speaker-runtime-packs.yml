@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 89ccb4d01da5f64f7d836fdca01d8b8a1767c500
+          ref: 9db4d8e58ae9e581d4e51639044a84abea833216
           persist-credentials: false
       - name: Resolve compatible stable publisher inputs
         run: python3 packaging/speakers/runtime-pack.py resolve target/speaker-packs
@@ -40,7 +40,7 @@ jobs:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
           PUBLISH_MANUAL: ${{ inputs.publish || false }}
         run: |
-          latest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease --jq '[.[] | select((.isPrerelease | not) and (.tagName | test("^runtime-speakers-v1-[0-9]+$"))) | .tagName] | sort_by(.[(rindex("-")+1):] | tonumber) | last // empty')
+          latest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease,isDraft --jq '[.[] | select((.isDraft | not) and (.isPrerelease | not) and (.tagName | test("^runtime-speakers-v1-[0-9]+$"))) | .tagName] | sort_by(.[(rindex("-")+1):] | tonumber) | last // empty')
           changed=true
           if [ -n "$latest" ]; then
             gh release download "$latest" --repo "$GITHUB_REPOSITORY" --pattern 'INPUTS.sha256' --pattern SPEAKERS.json --dir target/previous
@@ -51,7 +51,7 @@ jobs:
               echo "::notice::Keeping the newer qualified Sherpa release $previous."
               changed=false
             elif cmp -s target/previous/INPUTS.sha256 target/speaker-packs/INPUTS.sha256 &&
-              gh release view "$latest" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Ex 'sonafolio-speakers-v1-(linux-x64|linux-arm64|windows-x64|windows-arm64|macos-arm64)\.tar\.gz' | sort -u | grep -c . | grep -qx 5; then
+              gh release view "$latest" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Ex 'sonafolio-speakers-v1-(linux-x64|linux-arm64|windows-x64|windows-arm64|macos-arm64)\.tar\.gz' | sort -u | grep -c . | grep -x 5 >/dev/null; then
               changed=false
             fi
           fi
@@ -90,7 +90,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: acourtiol/sonafolio
-          ref: 89ccb4d01da5f64f7d836fdca01d8b8a1767c500
+          ref: 9db4d8e58ae9e581d4e51639044a84abea833216
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -106,9 +106,9 @@ jobs:
       - name: Build and verify the isolated helper against the publisher runtime
         shell: bash
         run: |
-          rustup toolchain install stable --profile minimal
-          cargo +stable test --locked -p sonafolio-speakers
-          cargo +stable build --locked --release -p sonafolio-speakers --bin sonafolio-speaker-helper
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo +1.101.0 test --locked -p sonafolio-speakers
+          cargo +1.101.0 build --locked --release -p sonafolio-speakers --bin sonafolio-speaker-helper
           python packaging/speakers/runtime-pack.py pack target/speaker-packs --platform "$PLATFORM" --runtime target/sherpa --helper "target/release/sonafolio-speaker-helper$HELPER_SUFFIX"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -126,6 +126,9 @@ jobs:
       contents: write
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: speaker-pack-*
@@ -144,5 +147,8 @@ jobs:
           cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
           cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
           version=$(jq -er .version SPEAKERS.json)
-          printf 'Qualified isolated speaker and Parakeet runtime.\n\nSherpa-ONNX: %s\n' "$version" > release-notes.txt
-          gh release create "runtime-speakers-v1-$((1000 + GITHUB_RUN_NUMBER))" ./*.tar.gz INPUTS.sha256 SPEAKERS.json SHA256SUMS SHA256SUMS.sigstore.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Sonafolio speaker runtime $((1000 + GITHUB_RUN_NUMBER))" --notes-file release-notes.txt
+          printf 'Qualified Sherpa speaker runtime.\n\nSherpa-ONNX: %s\n' "$version" > release-notes.txt
+          revision=$((1000 + GITHUB_RUN_NUMBER))
+          python3 ../../.github/stage_release.py "runtime-speakers-v1-$revision" "Sonafolio speaker runtime $revision" \
+            "$(cat release-notes.txt)" sonafolio-speakers-v1-{linux-x64,linux-arm64,windows-x64,windows-arm64,macos-arm64}.tar.gz \
+            INPUTS.sha256 SPEAKERS.json SHA256SUMS SHA256SUMS.sigstore.json
